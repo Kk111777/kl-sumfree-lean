@@ -36,7 +36,7 @@ L_t(a,b)=\sum_{\substack{p\mid n\\p>t}}\frac1p ,
 where $p$ runs over primes. Let $V(a,b)$ count the pairs in $P$ with respective denominators $a,b$. Since each difference is a multiple of $1/m$ modulo one, $V(a,b)=0$ if $X<1$. For $X\ge 1$ we will prove
 
 ```math
-V(a,b)\ll R\,\varphi(a)\varphi(b)\exp(L_X(a,b)). \tag{1}
+V(a,b)\ll R\,\varphi(a)\varphi(b)\exp(L_X(a,b)). \qquad (1)
 ```
 
 For an integer $h\ne 0$, let $c(h)$ count the pairs of units $u$ modulo $a$ and $v$ modulo $b$ satisfying
@@ -62,7 +62,7 @@ The primes with $i\ne j$ are exactly those dividing $n$. Divide each local count
 c(h)\le \frac{\varphi(a)\varphi(b)}m
 \frac{n}{\varphi(n)} f(h),\qquad
 f(h)=\mathbf 1_{\gcd(h,n)=1}\frac{h}{\varphi(h)}.
-\tag{2}
+\qquad (2)
 ```
 
 **Averaging over differences.** The function $f$ is multiplicative. For each prime power $p^k$ with $k\ge 1$ we have $0\le f(p^k)\le 2\le k+1$, so $f$ is bounded by the ordinary divisor function. By [KMY, Lemma 6.1](https://arxiv.org/pdf/2404.14628v2#page=9),
@@ -97,7 +97,7 @@ By [KMY, Proposition 7.2](https://arxiv.org/pdf/2404.14628v2#page=10), for $y,t\
 \mathrm{lcm}(a,b)\le y\\ L_t(a,b)\ge 1}}
 \varphi(a)\varphi(b)
 \ll e^{-t}y^{1/2}J^{3/2}.
-\tag{3}
+\qquad (3)
 ```
 
 To see this, take $Q=\max\mathcal D$, $\psi(q)=q\mathbf 1_{\mathcal D}(q)$, $\varepsilon=1/2$ and $C=s=1$. The proposition allows any nonnegative $\psi$. Its weight $\psi(q)\varphi(q)/q$ equals $\varphi(q)$ on $\mathcal D$ and vanishes elsewhere, so $\Psi(Q)=2J$. On the support, [KMY, (5.1) and (5.2)](https://arxiv.org/pdf/2404.14628v2#page=7) give
