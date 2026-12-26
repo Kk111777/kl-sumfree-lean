@@ -6,29 +6,27 @@ This project formalizes Theorem 1.1 and Corollary 1.2. The argument uses an auxi
 
 ## Main results
 
-**Rational intervals.** Fix $I=[\alpha,\beta)$ with rational endpoints $0<\alpha<\beta<1$. There is a constant $c_I>0$ such that for every set $A$ of $N\ge 1$ positive integers,
+**Rational intervals (Theorem 1.1).** Let $A$ be a set of $N\ge 1$ positive integers. For an interval $I$, let $H_I(x)$ count the elements $a\in A$ for which the fractional part of $ax$ lies in $I$. For rational $0<\alpha<\beta<1$, there is a constant $c_I>0$ depending only on $I=[\alpha,\beta)$ such that
 
-$$
-\max_{0\le x<1}\left|\left\{a\in A:\{ax\}\in I\right\}\right|
+```math
+\max_{0\le x<1}H_{[\alpha,\beta)}(x)
+=\max_{0\le x<1}H_{(\alpha,\beta)}(x)
 \ge N(\beta-\alpha)+c_I\sqrt{\log N}.
-$$
+```
 
-Here $\{ax\}$ denotes the fractional part. The bound also holds for the open interval $(\alpha,\beta)$.
+**Sum-free subsets (Corollary 1.2).** Fix integers $k>\ell\ge 1$. For each $A$, take the largest size of a subset $B\subseteq A$ with $kB\cap\ell B=\varnothing$. Summands may repeat. Let $M_{k,\ell}(N)$ be the minimum of these sizes over all such $N$-element sets $A$. For some $c_{k,\ell}>0$ depending only on $k$ and $\ell$,
 
-**Sum-free subsets.** For every pair of integers $k>\ell\ge 1$ there is a constant $c_{k,\ell}>0$ such that every set $A$ of $N\ge 1$ positive integers contains a subset $B$ satisfying
+```math
+M_{k,\ell}(N)\ge\frac{N}{k+\ell}+c_{k,\ell}\sqrt{\log N}.
+```
 
-$$
-kB\cap\ell B=\varnothing,\qquad
-|B|\ge\frac{N}{k+\ell}+c_{k,\ell}\sqrt{\log N}.
-$$
-
-Summands may repeat. With $D=k^2-\ell^2$, one can take all the elements of $A$ that a single maximizing dilation sends into $[\ell/D,k/D)$.
+For $D=k^2-\ell^2$, choose $x$ maximizing the hit count for $[\ell/D,k/D)$. The elements counted at this $x$ form a $(k,\ell)$-sum-free subset of the required size.
 
 The [proof of the spacing estimate (3.3)](Spacing.md) derives the bound of Han and Zhong from two estimates of Koukoulopoulos, Maynard and Yang. It also explains how the argument relates to the Lean proof.
 
 ## Reproduce the verification
 
-With [elan](https://github.com/leanprover/elan) installed, run these commands from the project root. They fetch the Mathlib cache, build the proof and report the axioms of the eight statements below.
+With [elan](https://github.com/leanprover/elan) installed, run these commands from the project root. They fetch the Mathlib cache, build the proof and report the axioms of the ten statements below.
 
 ```bash
 lake exe cache get
@@ -41,26 +39,30 @@ The project uses [Lean 4.35.0-rc2](https://github.com/leanprover/lean4/releases/
 
 ## Statements
 
-Names in the table belong to `KLS.Reflection` except for `KLS.han_zhong_spacing`. The interval endpoints in Theorem 1.1 are represented by integers `0 < s < t < D` with a common denominator `D`.
+Unqualified names in the table belong to `KLS.Reflection`. The interval endpoints in Theorem 1.1 are represented by integers `0 < s < t < D` with a common denominator `D`.
 
 | Paper | Lean theorem | Source |
 |---|---|---|
 | Theorem 1.1, half-open interval | `rational_interval` | [SumFree.lean](SumFree.lean) |
 | Theorem 1.1, open interval | `open_interval` | [SumFree.lean](SumFree.lean) |
+| Theorem 1.1, equality of the two maxima and lower bound | `KLS.Extrema.interval_max` | [SumFree.lean](SumFree.lean#L130) |
 | Corollary 1.2, maximizing hit set | `fixed_interval` | [ReflectedBound.lean](SumFree/ReflectedBound.lean) |
 | Corollary 1.2, existence of a subset | `sumset_bound` | [ReflectedBound.lean](SumFree/ReflectedBound.lean) |
+| Corollary 1.2, attained minimum of the maxima and lower bound | `KLS.Extrema.minmax` | [SumFree.lean](SumFree.lean#L174) |
 | Lemma 2.1, reflection identity | `reflection_sum` | [Reflection.lean](SumFree/Reflection.lean) |
 | Lemma 2.1, cancellation | `cancellation` | [Reflection.lean](SumFree/Reflection.lean) |
 | Equation (2.2) in real coordinates for the sum-free interval | `indicator_identity` | [ReflectedBound.lean](SumFree/ReflectedBound.lean) |
 | Equation (3.3), spacing of reduced fractions | `KLS.han_zhong_spacing` | [Spacing.lean](SumFree/Spacing.lean) |
 
+In `KLS.Extrema`, `attained` shows that the supremum of the hit counts is a maximum. The set `maxima k l N` collects the largest admissible subset sizes as $A$ varies. Its least element is $M_{k,\ell}(N)$.
+
 The simultaneous right shift at the endpoints is proved in `perturb_to_open`. The lower bound on the measure in Lemma 3.1 is `mass` in [ReflectedMass.lean](SumFree/ReflectedMass.lean). The averaging identity, estimate at the origin and energy inequality in Section 4 are `recursion`, `origin_bound` and `Process.count` in [PrimeLayers.lean](SumFree/PrimeLayers.lean).
 
 ## Verification record
 
-On 26 December 2026, all six checks in `bash verify.sh --all` passed on x86-64 Linux at Nankai University. Nanoda checked 70,548 declarations in the export of the eight statements above. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+On 27 December 2026, all six checks in `bash verify.sh --all` passed on macOS arm64. Nanoda checked 70,556 declarations for the ten statements above. The only axioms were `propext`, `Classical.choice` and `Quot.sound`.
 
-The uncompressed export contains 525,850,729 bytes. Its SHA-256 digest is `62501f4e4cf85bc5f19bbba0af57ae14f3320868b3143432ca7527f419c671f5`.
+The uncompressed export contains 525,965,109 bytes. Its SHA-256 digest is `47c7071847368cc6a94f8ad5d31728893aab45c7e1dd238dadf39f374f96a1af`.
 
 ## Credits
 

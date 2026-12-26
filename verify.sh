@@ -10,7 +10,8 @@ mkdir -p "$dir"
 targets=(KLS.Reflection.rational_interval KLS.Reflection.open_interval
          KLS.Reflection.fixed_interval KLS.Reflection.sumset_bound
          KLS.Reflection.reflection_sum KLS.Reflection.cancellation
-         KLS.Reflection.indicator_identity KLS.han_zhong_spacing)
+         KLS.Reflection.indicator_identity KLS.han_zhong_spacing
+         KLS.Extrema.interval_max KLS.Extrema.minmax)
 file="$dir/theorems.ndjson"
 lake env "$bin/leanexport" SumFree -- "${targets[@]}" > "$file"
 printf -v names '"%s",' "${targets[@]}"

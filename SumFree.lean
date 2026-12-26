@@ -107,6 +107,96 @@ theorem open_interval (D s t : ℕ) (hs : 0 < s) (hst : s < t) (ht : t < D) :
 
 end KLS.Reflection
 
+open KLS.Reflection
+open scoped Pointwise
+noncomputable section
+namespace KLS.Extrema
+
+/-- All hit counts attained by a dilation in [0,1). -/
+def outcomes (f : ℝ → Finset ℕ) : Set ℕ :=
+  {n | ∃ x : ℝ, 0 ≤ x ∧ x < 1 ∧ (f x).card = n}
+
+/-- The supremum is an attained maximum since the counts are bounded natural numbers. -/
+lemma attained (A : Finset ℕ) (f : ℝ → Finset ℕ) (hf : ∀ x, f x ⊆ A) :
+    IsGreatest (outcomes f) (sSup (outcomes f)) := by
+  have b : BddAbove (outcomes f) := by
+    refine ⟨A.card, ?_⟩
+    rintro _ ⟨x,_,_,rfl⟩
+    exact card_le_card (hf x)
+  have e : (outcomes f).Nonempty := ⟨_,0,le_rfl,zero_lt_one,rfl⟩
+  exact ⟨Nat.sSup_mem e b, fun _ h => le_csSup b h⟩
+
+/-- Theorem 1.1 in maximum form. Both endpoint conventions give the same maximum. -/
+theorem interval_max (D s t : ℕ) (hs : 0 < s) (hst : s < t) (ht : t < D) :
+    ∃ c : ℝ, 0 < c ∧ ∀ A : Finset ℕ, A.Nonempty → (∀ a ∈ A, 0 < a) →
+      let lo := (s:ℝ)/D
+      let hi := (t:ℝ)/D
+      let F := fun x : ℝ => A.filter fun a : ℕ => Int.fract ((a:ℝ)*x) ∈ Set.Ico lo hi
+      let G := fun x : ℝ => A.filter fun a : ℕ => Int.fract ((a:ℝ)*x) ∈ Set.Ioo lo hi
+      sSup (outcomes F) = sSup (outcomes G) ∧
+      (A.card:ℝ)*(hi-lo) + c*Real.sqrt (Real.log A.card) ≤
+        ((sSup (outcomes F) : ℕ) : ℝ) := by
+  obtain ⟨c,hc,h⟩ := rational_interval D s t hs hst ht
+  refine ⟨c,hc,?_⟩
+  intro A hn ha lo hi F G
+  have posD : 0 < D := by omega
+  have h1 := attained A F (fun _ => filter_subset _ _)
+  have h2 := attained A G (fun _ => filter_subset _ _)
+  have hh : hi ≤ 1 := (div_le_one (by positivity : 0 < (D:ℝ))).mpr (by exact_mod_cast ht.le)
+  constructor
+  · apply le_antisymm
+    · obtain ⟨x,hx,hx',he⟩ := h1.1
+      obtain ⟨y,hy,hy',sub⟩ := perturb_to_open (α:=lo) hh hx hx' A ha
+      rw [← he]
+      exact (card_le_card sub).trans (h2.2 ⟨y,hy,hy',rfl⟩)
+    · obtain ⟨x,hx,hx',he⟩ := h2.1
+      rw [← he]
+      refine le_trans ?_ (h1.2 (show (F x).card ∈ outcomes F from ⟨x,hx,hx',rfl⟩))
+      apply card_le_card
+      intro a am
+      obtain ⟨a1,a2,a3⟩ := mem_filter.mp am
+      exact mem_filter.mpr ⟨a1,a2.le,a3⟩
+  · obtain ⟨x,hx,hx',he⟩ := h A hn ha
+    change (A.card:ℝ)*((t:ℝ)/D-(s:ℝ)/D) + c*Real.sqrt (Real.log A.card) ≤
+      ((sSup (outcomes F) : ℕ) : ℝ)
+    rw [← sub_div]
+    exact he.trans (Nat.cast_le.mpr (h1.2 ⟨x,hx,hx',rfl⟩))
+
+/-- Possible sizes of sum-free subsets of A, with repetitions allowed in each sum. -/
+def sizes (k l : ℕ) (A : Finset ℕ) : Set ℕ :=
+  {n | ∃ B ⊆ A, Disjoint (∑ _ : Fin k, (B : Set ℕ)) (∑ _ : Fin l, (B : Set ℕ)) ∧ B.card = n}
+
+/-- The inner maxima in the definition of M, over all N-element sets of positive integers. -/
+def maxima (k l N : ℕ) : Set ℕ :=
+  {m | ∃ A : Finset ℕ, A.card = N ∧ (∀ a ∈ A, 0 < a) ∧ IsGreatest (sizes k l A) m}
+
+/-- Corollary 1.2 in min-max form. The outer minimum is attained. -/
+theorem minmax (k l : ℕ) (hl : 0 < l) (hk : l < k) :
+    ∃ c : ℝ, 0 < c ∧ ∀ N : ℕ, 1 ≤ N →
+    IsLeast (maxima k l N) (sInf (maxima k l N)) ∧
+    (N:ℝ)/((k:ℝ)+l) + c*Real.sqrt (Real.log N) ≤ ((sInf (maxima k l N) : ℕ) : ℝ) := by
+  obtain ⟨c,hc,h⟩ := sumset_bound k l hl hk
+  refine ⟨c,hc,?_⟩
+  intro N hn
+  have ex : (maxima k l N).Nonempty := by
+    let A := Finset.Ioc 0 N
+    have hA : A.card = N := by simp [A]
+    have pos : ∀ a ∈ A, 0 < a := fun _ ha => (Finset.mem_Ioc.mp ha).1
+    obtain ⟨B,hb,hd,_⟩ := h N hn A hA pos
+    have b : BddAbove (sizes k l A) := by
+      refine ⟨N, ?_⟩
+      rintro _ ⟨U,hu,_,rfl⟩
+      exact (card_le_card hu).trans_eq hA
+    exact ⟨_,A,hA,pos,Nat.sSup_mem ⟨_,B,hb,hd,rfl⟩ b,fun _ hm => le_csSup b hm⟩
+  have mem := Nat.sInf_mem ex
+  refine ⟨⟨mem, fun _ hy => csInf_le (OrderBot.bddBelow _) hy⟩, ?_⟩
+  obtain ⟨A,hnA,ha,hm⟩ := mem
+  obtain ⟨B,hb,hd,he⟩ := h N hn A hnA ha
+  exact he.trans (Nat.cast_le.mpr (hm.2 ⟨B,hb,hd,rfl⟩))
+
+end KLS.Extrema
+end
+
 #print axioms KLS.Reflection.rational_interval
 #print axioms KLS.Reflection.open_interval
 #print axioms KLS.Reflection.indicator_identity
@@ -115,3 +205,5 @@ end KLS.Reflection
 #print axioms KLS.Reflection.reflection_sum
 #print axioms KLS.Reflection.cancellation
 #print axioms KLS.han_zhong_spacing
+#print axioms KLS.Extrema.interval_max
+#print axioms KLS.Extrema.minmax
