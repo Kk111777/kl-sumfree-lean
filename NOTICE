@@ -1,0 +1,4 @@
+SumFree/PairCount.lean adapts the finite overlap argument of
+erdos-lean (ErdosLean/DuffinSchaeffer/Parts/Overlap.lean),
+Copyright 2026 HongJin HE, Apache License 2.0.
+Source https://github.com/hongjin-he/erdos-lean/tree/efede9693a3192e324bc092e5510f16a2aff1804

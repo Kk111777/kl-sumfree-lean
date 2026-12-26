@@ -1,0 +1,11 @@
+name = "kl_sumfree"
+version = "0.1.0"
+defaultTargets = ["SumFree"]
+
+[[require]]
+name = "erdos_lean"
+git = "https://github.com/hongjin-he/erdos-lean"
+rev = "efede9693a3192e324bc092e5510f16a2aff1804"
+
+[[lean_lib]]
+name = "SumFree"
