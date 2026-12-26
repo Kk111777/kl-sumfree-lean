@@ -24,6 +24,8 @@ $$
 
 Summands may repeat. With $D=k^2-\ell^2$, one can take all the elements of $A$ that a single maximizing dilation sends into $[\ell/D,k/D)$.
 
+The [proof of the spacing estimate (3.3)](Spacing.md) derives the bound of Han and Zhong from two estimates of Koukoulopoulos, Maynard and Yang. It also explains how the argument relates to the Lean proof.
+
 ## Reproduce the verification
 
 With [elan](https://github.com/leanprover/elan) installed, run these commands from the project root. They fetch the Mathlib cache, build the proof and report the axioms of the eight statements below.
